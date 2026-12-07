@@ -153,6 +153,10 @@
     flex-direction: column;
     gap: 36px;
     width: 100%;
+    max-width: 1360px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 48px);
+    box-sizing: border-box;
   }
 
   .ugc-section__heading {
@@ -182,9 +186,7 @@
 
   .ugc-carousel {
     position: relative;
-    margin: 0 auto;
     width: 100%;
-    max-width: 1552px;
     overflow-x: auto;
     overflow-y: visible;
     scrollbar-width: none;
@@ -204,17 +206,10 @@
   .ugc-carousel__track {
     display: flex;
     align-items: stretch;
-    justify-content: safe center;
     gap: 12px;
     list-style: none;
     margin: 0;
-    padding: 6px 20px 12px;
-  }
-
-  @media (min-width: 1024px) {
-    .ugc-carousel__track {
-      gap: 20px;
-    }
+    padding: 6px 2px 12px;
   }
 
   .ugc-carousel__item {
@@ -226,7 +221,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    width: 224px;
+    width: 220px;
     height: 100%;
     border-radius: 14px;
     border: 1px solid var(--ugc-ink, #1a1a1a);
@@ -238,8 +233,23 @@
   }
 
   @media (min-width: 1024px) {
+    .ugc-carousel {
+      overflow: visible;
+    }
+
+    .ugc-carousel__track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+      padding: 6px 0 12px;
+    }
+
+    .ugc-carousel__item {
+      min-width: 0;
+    }
+
     .ugc-card {
-      width: 244px;
+      width: 100%;
     }
   }
 
