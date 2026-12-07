@@ -1,0 +1,106 @@
+{%- doc -%}
+  Renders the 3-tier reward progress bar inside the cart drawer.
+{%- enddoc -%}
+
+{% liquid
+  assign tier1_amount = 49900
+  assign tier2_amount = 99900
+  assign tier3_amount = 149900
+
+  assign total = cart.total_price | default: 0
+  assign progress_pct = total | times: 100.0 | divided_by: tier3_amount
+  if progress_pct > 100
+    assign progress_pct = 100
+  elsif progress_pct < 0
+    assign progress_pct = 0
+  endif
+
+  assign tier1_unlocked = false
+  assign tier2_unlocked = false
+  assign tier3_unlocked = false
+  if total >= tier1_amount
+    assign tier1_unlocked = true
+  endif
+  if total >= tier2_amount
+    assign tier2_unlocked = true
+  endif
+  if total >= tier3_amount
+    assign tier3_unlocked = true
+  endif
+%}
+
+<div class="cart-offer-bar" aria-live="polite">
+  <p class="cart-offer-bar__status">
+    {% if tier3_unlocked %}
+      You've unlocked every offer!
+    {% elsif tier2_unlocked %}
+      {% assign rem = tier3_amount | minus: total %}
+      Add {{ rem | money_without_trailing_zeros }} more to unlock <strong>an extra 10% off</strong>!
+    {% elsif tier1_unlocked %}
+      {% assign rem = tier2_amount | minus: total %}
+      Add {{ rem | money_without_trailing_zeros }} more to unlock a <strong>Travel pouch worth {{ 50000 | money_without_trailing_zeros }}</strong>!
+    {% else %}
+      {% assign rem = tier1_amount | minus: total %}
+      Add {{ rem | money_without_trailing_zeros }} more to unlock <strong>Free shipping + 2 minis</strong>!
+    {% endif %}
+  </p>
+
+  <div class="cart-offer-bar__timeline">
+    <div class="cart-offer-bar__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress_pct | round }}">
+      <div class="cart-offer-bar__fill" style="width: {{ progress_pct }}%;"></div>
+    </div>
+
+    <div class="cart-offer-bar__milestones">
+      <div class="cart-offer-bar__step{% if tier1_unlocked %} is-unlocked{% endif %}">
+        <span class="cart-offer-bar__amount">{{ tier1_amount | money_without_trailing_zeros }}</span>
+        <div class="cart-offer-bar__icon-wrap">
+          <svg class="cart-offer-bar__svg" width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+            <rect x="4" y="8" width="10" height="24" rx="2" fill="#BCE3E6" stroke="#141414" stroke-width="1.2"/>
+            <rect x="6" y="4" width="6" height="4" rx="1" fill="#141414"/>
+            <rect x="17" y="6" width="11" height="26" rx="2" fill="#DDF067" stroke="#141414" stroke-width="1.2"/>
+            <rect x="19" y="2" width="7" height="4" rx="1" fill="#141414"/>
+          </svg>
+          <span class="cart-offer-bar__check" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <span class="cart-offer-bar__label">Free shipping<br>+ 2 minis</span>
+      </div>
+
+      <div class="cart-offer-bar__step{% if tier2_unlocked %} is-unlocked{% endif %}">
+        <span class="cart-offer-bar__amount">{{ tier2_amount | money_without_trailing_zeros }}</span>
+        <div class="cart-offer-bar__icon-wrap">
+          <svg class="cart-offer-bar__svg" width="40" height="36" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+            <rect x="4" y="10" width="32" height="22" rx="4" fill="#CBE564" stroke="#141414" stroke-width="1.2"/>
+            <path d="M6 15H34" stroke="#141414" stroke-width="1.2"/>
+            <rect x="23" y="22" width="9" height="6" rx="1" fill="#FFFFFF" stroke="#141414" stroke-width="0.9"/>
+          </svg>
+          <span class="cart-offer-bar__check" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <span class="cart-offer-bar__label">Travel pouch<br>worth {{ 50000 | money_without_trailing_zeros }}</span>
+      </div>
+
+      <div class="cart-offer-bar__step{% if tier3_unlocked %} is-unlocked{% endif %}">
+        <span class="cart-offer-bar__amount">{{ tier3_amount | money_without_trailing_zeros }}</span>
+        <div class="cart-offer-bar__icon-wrap">
+          <svg class="cart-offer-bar__svg" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <path d="M17 2L20.5 5.2L25.2 4.6L26.8 9.1L31.1 10.9L30.2 15.5L33 19.3L30 23L30.5 27.7L26 29L24 33.3L19.3 32.3L15.4 34L12.1 30.7L7.4 31.1L6 26.6L1.7 24.6L2.8 20L0 16.1L3.1 12.5L2.7 7.8L7.2 6.6L9.4 2.3L14 3.4L17 2Z" fill="#323136"/>
+            <text x="17" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="sans-serif">%</text>
+          </svg>
+          <span class="cart-offer-bar__check" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <span class="cart-offer-bar__label">an extra<br>10% off</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -136,15 +136,20 @@
                         assign ratio = item.image.aspect_ratio
                       endif
                     %}
-                    <a
-                      href="{{ item.url }}"
-                      class="cart-items__media-container"
-                      style="--ratio:{{ ratio }};"
-                    >
-                      {%- liquid
-                        echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override
-                      -%}
-                    </a>
+                    <div class="cart-items__media-wrap">
+                      {% if item.final_price == 0 %}
+                        <span class="cart-items__free-gift-ribbon">Free Gift</span>
+                      {% endif %}
+                      <a
+                        href="{{ item.url }}"
+                        class="cart-items__media-container"
+                        style="--ratio:{{ ratio }};"
+                      >
+                        {%- liquid
+                          echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override
+                        -%}
+                      </a>
+                    </div>
                   {%- endif %}
                 </td>
                 <td
@@ -286,7 +291,7 @@
                     %}
 
                     <button
-                      class="button button--tertiary cart-items__remove"
+                      class="button button--tertiary cart-items__remove{% if drawer_context == 'drawer' %} cart-items__remove--text{% endif %}"
                       type="button"
                       aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
                       on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
@@ -295,8 +300,12 @@
                         hidden
                       {% endif %}
                     >
-                      {{- 'icon-delete.svg' | inline_asset_content -}}
-                      <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
+                      {% if drawer_context == 'drawer' %}
+                        <span class="cart-items__remove-label">REMOVE</span>
+                      {% else %}
+                        {{- 'icon-delete.svg' | inline_asset_content -}}
+                        <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
+                      {% endif %}
                     </button>
                   </div>
                 </td>
@@ -798,5 +807,43 @@
   .cart-items__properties dt,
   .cart-items__properties dd {
     display: inline;
+  }
+
+  .cart-items__media-wrap {
+    display: flex;
+    align-items: stretch;
+    background-color: #ffffff;
+  }
+
+  .cart-items__free-gift-ribbon {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    background-color: #e2f464;
+    color: #141414;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: 6px 3px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .cart-items__remove--text {
+    width: auto;
+    height: auto;
+    padding: 2px 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: #141414;
+    background: transparent;
+  }
+
+  .cart-items__remove--text:hover {
+    opacity: 0.7;
   }
 {% endstylesheet %}

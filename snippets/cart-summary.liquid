@@ -233,16 +233,21 @@
       class="cart__summary-item cart__total"
       role="status"
     >
-      <span class="cart__total-label cart-primary-typography">{{ 'content.cart_estimated_total' | t }}</span>
-      <text-component
-        ref="cartTotal"
-        value="{{ total_price | strip_html }}"
-        class="cart__total-value cart-secondary-typography"
-        {% comment %} Used by payment_terms web component {% endcomment %}
-        data-cart-subtotal
-      >
-        {{ total_price }}
-      </text-component>
+      <span class="cart__total-label cart-primary-typography">Subtotal</span>
+      <span class="cart__total-prices">
+        {% if cart.original_total_price > cart.total_price %}
+          <s class="cart__total-compare">{{ cart.original_total_price | money }}</s>
+        {% endif %}
+        <text-component
+          ref="cartTotal"
+          value="{{ total_price | strip_html }}"
+          class="cart__total-value cart-secondary-typography"
+          {% comment %} Used by payment_terms web component {% endcomment %}
+          data-cart-subtotal
+        >
+          {{ total_price }}
+        </text-component>
+      </span>
     </span>
     {% if settings.show_installments %}
       <span class="cart__summary-item cart__installments">
@@ -251,13 +256,35 @@
         {% endform %}
       </span>
     {% endif %}
-    <div class="cart__summary-item tax-note cart-primary-typography">
-      {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
+    <div class="cart__tax-row">
+      <div class="cart__summary-item tax-note cart-primary-typography">
+        {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
+      </div>
+      <details class="cart__price-details">
+        <summary class="cart__price-details-toggle">View price details</summary>
+        <div class="cart__price-details-body">
+          <div class="cart__price-details-line">
+            <span>Original MRP</span>
+            <span>{{ cart.original_total_price | money }}</span>
+          </div>
+          {% if cart.total_discount > 0 %}
+            <div class="cart__price-details-line">
+              <span>Discount</span>
+              <span>-{{ cart.total_discount | money }}</span>
+            </div>
+          {% endif %}
+          <div class="cart__price-details-line cart__price-details-line--bold">
+            <span>Subtotal</span>
+            <span>{{ total_price }}</span>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </div>
 
 <div class="cart__ctas">
+  <span class="cart__checkout-pill">discount awaiting at checkout</span>
   <button
     type="submit"
     id="checkout"
@@ -268,7 +295,12 @@
     {% endif %}
     form="cart-form"
   >
-    {{ 'content.checkout' | t }}
+    <span class="cart__checkout-label">BUY NOW</span>
+    <span class="cart__checkout-icons" aria-hidden="true">
+      <span class="cart__pay-badge cart__pay-badge--paytm">Paytm</span>
+      <span class="cart__pay-badge cart__pay-badge--phonepe">पे</span>
+      <span class="cart__pay-badge cart__pay-badge--gpay">G</span>
+    </span>
   </button>
 
   {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}
@@ -480,5 +512,169 @@
       transition-duration: var(--surface-transition-duration);
       transition-timing-function: var(--surface-transition-timing);
     }
+  }
+
+  .cart-drawer__summary .cart__total-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #141414;
+  }
+
+  .cart-drawer__summary .cart__total-prices {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .cart-drawer__summary .cart__total-compare {
+    font-size: 14px;
+    color: #8c8a80;
+    text-decoration: line-through;
+  }
+
+  .cart-drawer__summary .cart__total-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #141414;
+  }
+
+  .cart-drawer__summary .cart__tax-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .cart-drawer__summary .tax-note {
+    font-size: 11px;
+    color: #4a4a45;
+  }
+
+  .cart-drawer__summary .cart__price-details {
+    text-align: right;
+  }
+
+  .cart-drawer__summary .cart__price-details-toggle {
+    list-style: none;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    color: #141414;
+  }
+
+  .cart-drawer__summary .cart__price-details-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .cart-drawer__summary .cart__price-details-body {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgba(20, 20, 20, 0.05);
+    font-size: 12px;
+    min-width: 200px;
+    text-align: left;
+  }
+
+  .cart-drawer__summary .cart__price-details-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 2px;
+  }
+
+  .cart-drawer__summary .cart__price-details-line--bold {
+    font-weight: 700;
+    border-top: 1px solid rgba(20, 20, 20, 0.14);
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .cart-drawer__summary .cart__ctas {
+    position: relative;
+    width: 100%;
+    padding-top: 10px;
+  }
+
+  .cart-drawer__summary .cart__checkout-pill {
+    position: absolute;
+    top: 0;
+    left: 14px;
+    z-index: 2;
+    background-color: #e2f464;
+    color: #141414;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  .cart-drawer__summary .cart__checkout-button {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 4px;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cart-drawer__summary .cart__checkout-button:hover {
+    background-color: #1c1c1c;
+  }
+
+  .cart-drawer__summary .cart__checkout-icons {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 2px;
+  }
+
+  .cart-drawer__summary .cart__pay-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: none;
+    border: 1.5px solid #000000;
+    margin-left: -4px;
+  }
+
+  .cart-drawer__summary .cart__pay-badge:first-child {
+    margin-left: 0;
+  }
+
+  .cart-drawer__summary .cart__pay-badge--paytm {
+    background-color: #ffffff;
+    color: #002e6e;
+  }
+
+  .cart-drawer__summary .cart__pay-badge--phonepe {
+    background-color: #5f259f;
+    color: #ffffff;
+    font-size: 10px;
+  }
+
+  .cart-drawer__summary .cart__pay-badge--gpay {
+    background-color: #ffffff;
+    color: #4285f4;
+    font-size: 10px;
   }
 {% endstylesheet %}
