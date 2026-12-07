@@ -317,11 +317,82 @@
         "products_limit": 3,
         "button_label": "BUY NOW"
       }
+    },
+    "ugc_video_carousel_1": {
+      "type": "ugc-video-carousel",
+      "blocks": {
+        "review_1": {
+          "type": "review",
+          "settings": {
+            "title": "I love my bouncey waves! - Indira",
+            "quote": "Moxie is my go-to wavy hair routine",
+            "rating": 5,
+            "video_url": "https://cdn.shopify.com/videos/c/vp/72b261fd3152492a8f39672743beaf42/72b261fd3152492a8f39672743beaf42.SD-480p-0.9Mbps-97513386.mp4",
+            "poster_url": "https://cdn.shopify.com/s/files/1/0762/7862/8674/files/preview_shopify_video_4f2ade4f00e84531abe235b36f0dd29e_9ccefb3d3a.webp?v=1792128849"
+          }
+        },
+        "review_2": {
+          "type": "review",
+          "settings": {
+            "title": "So light, I forget it - Affan",
+            "quote": "Helps style waves without feeling sticky",
+            "rating": 5,
+            "video_url": "https://cdn.shopify.com/videos/c/vp/7736a83e42314a1d8f9ff80d4707eeaf/7736a83e42314a1d8f9ff80d4707eeaf.SD-480p-1.5Mbps-97513428.mp4",
+            "poster_url": "https://cdn.shopify.com/s/files/1/0762/7862/8674/files/preview_shopify_video_2d70fe7eecbd443580848dee54f0e774_91ce28624e.webp?v=1792821325"
+          }
+        },
+        "review_3": {
+          "type": "review",
+          "settings": {
+            "title": "Soo good! - Jynelle",
+            "quote": "Loving the weightlessness & the products smell soo good",
+            "rating": 5,
+            "video_url": "https://cdn.shopify.com/videos/c/vp/d1432fabf44d44a1be6d2d19e4eb9a83/d1432fabf44d44a1be6d2d19e4eb9a83.SD-480p-1.0Mbps-97513493.mp4",
+            "poster_url": "https://cdn.shopify.com/s/files/1/0762/7862/8674/files/preview_shopify_video_6b5debf98e554a31836d05bc5c9edab0_6040f7474c.webp?v=1792128857"
+          }
+        },
+        "review_4": {
+          "type": "review",
+          "settings": {
+            "title": "I love the products - Vidisha",
+            "quote": "Loved how the products worked to define my hair",
+            "rating": 5,
+            "video_url": "https://cdn.shopify.com/videos/c/vp/aae5a8680cff462280781c6221f48b41/aae5a8680cff462280781c6221f48b41.SD-480p-0.9Mbps-97513556.mp4",
+            "poster_url": "https://cdn.shopify.com/s/files/1/0762/7862/8674/files/preview_shopify_video_2b743e66fe15439eb37b257776f5a869_e5911ec881.webp?v=1792821331"
+          }
+        },
+        "review_5": {
+          "type": "review",
+          "settings": {
+            "title": "These waves are insane - Sattvik",
+            "quote": "Never thought my hair could look this defined",
+            "rating": 5,
+            "video_url": "https://cdn.shopify.com/videos/c/vp/1b76e90ea1324f10a111e2eb5b1c46de/1b76e90ea1324f10a111e2eb5b1c46de.SD-480p-1.5Mbps-97513578.mp4",
+            "poster_url": "https://cdn.shopify.com/s/files/1/0762/7862/8674/files/preview_shopify_video_05252b18910948aa8545e26a830bae5b_cf4d4d1f2f.webp?v=1792821335"
+          }
+        }
+      },
+      "block_order": [
+        "review_1",
+        "review_2",
+        "review_3",
+        "review_4",
+        "review_5"
+      ],
+      "settings": {
+        "heading_prefix": "THEY'RE",
+        "heading_italic": "SPEAKING VOLUMES",
+        "background_color": "#FBF8EB",
+        "text_color": "#1A1A1A",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
     }
   },
   "order": [
     "hero_jVaWmY",
     "categories_3d_carousel_1",
+    "ugc_video_carousel_1",
     "product_list_fa6P9H"
   ]
 }

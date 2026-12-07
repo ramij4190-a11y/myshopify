@@ -1,0 +1,570 @@
+{% comment %}
+  Section: UGC Video Review Carousel ("They're Speaking Volumes")
+  File: sections/ugc-video-carousel.liquid
+{% endcomment %}
+
+<section
+  id="ugc-{{ section.id }}"
+  class="ugc-section"
+  aria-labelledby="ugc-heading-{{ section.id }}"
+  style="
+    --ugc-bg: {{ section.settings.background_color }};
+    --ugc-ink: {{ section.settings.text_color }};
+    --ugc-pad-top: {{ section.settings.padding_top }}px;
+    --ugc-pad-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="ugc-section__inner">
+    {% if section.settings.heading_prefix != blank or section.settings.heading_italic != blank %}
+      <h2 id="ugc-heading-{{ section.id }}" class="ugc-section__heading">
+        {{ section.settings.heading_prefix | escape }}
+        {% if section.settings.heading_italic != blank %}
+          <em>{{ section.settings.heading_italic | escape }}</em>
+        {% endif %}
+      </h2>
+    {% endif %}
+
+    <div
+      class="ugc-carousel"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="{{ section.settings.heading_prefix | append: ' ' | append: section.settings.heading_italic | strip | escape }}"
+      tabindex="0"
+    >
+      <ul class="ugc-carousel__track" role="list">
+        {% for block in section.blocks %}
+          {% liquid
+            assign video_src = block.settings.video_url
+            if block.settings.video != blank
+              for source in block.settings.video.sources
+                if source.format == 'mp4'
+                  assign video_src = source.url
+                  break
+                endif
+              endfor
+              if video_src == blank and block.settings.video.sources.size > 0
+                assign video_src = block.settings.video.sources.first.url
+              endif
+            endif
+
+            assign poster_src = block.settings.poster_url
+            if block.settings.poster_image != blank
+              assign poster_src = block.settings.poster_image | image_url: width: 600
+            elsif block.settings.video != blank and block.settings.video.preview_image != blank
+              assign poster_src = block.settings.video.preview_image | image_url: width: 600
+            endif
+
+            assign rating = block.settings.rating | default: 5
+          %}
+          <li class="ugc-carousel__item" {{ block.shopify_attributes }}>
+            <article class="ugc-card" data-ugc-card>
+              <div class="ugc-card__media" data-ugc-media>
+                {% if poster_src != blank %}
+                  <img
+                    src="{{ poster_src }}"
+                    alt="{{ block.settings.title | escape }}"
+                    width="230"
+                    height="409"
+                    loading="lazy"
+                    decoding="async"
+                    class="ugc-card__poster"
+                  >
+                {% endif %}
+
+                {% if video_src != blank %}
+                  <video
+                    aria-label="Customer review: {{ block.settings.title | escape }}"
+                    loop
+                    playsinline
+                    preload="none"
+                    class="ugc-card__video"
+                    data-src="{{ video_src }}"
+                  ></video>
+                {% endif %}
+
+                <button
+                  type="button"
+                  class="ugc-card__play-btn"
+                  aria-label="Play review video: {{ block.settings.title | escape }}"
+                  data-ugc-play
+                >
+                  <svg width="18" height="20" viewBox="0 0 18 20" fill="none" aria-hidden="true">
+                    <path d="M2 1.8L16.2 10L2 18.2V1.8Z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="ugc-card__body">
+                <div class="ugc-card__header">
+                  <h3 class="ugc-card__title">
+                    <button
+                      type="button"
+                      class="ugc-card__title-btn"
+                      aria-expanded="false"
+                      data-ugc-toggle
+                    >
+                      {{ block.settings.title | escape }}
+                    </button>
+                  </h3>
+
+                  <p class="ugc-card__stars">
+                    <span class="sr-only">Rated {{ rating }} out of 5</span>
+                    {% for i in (1..rating) %}
+                      <svg
+                        width="12.6"
+                        height="11.6"
+                        viewBox="57.6 1.9 12.6 11.6"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                      >
+                        <path d="M66.4256 13.1764L64.3462 12.1328C64.0194 11.9688 63.6286 11.9688 63.3018 12.1328L61.2224 13.1764C60.3992 13.5893 59.437 12.9224 59.5943 12.0471L59.9911 9.83658C60.0534 9.48895 59.9326 9.13479 59.6681 8.88804L57.9876 7.32263C57.3218 6.70286 57.6889 5.62296 58.6093 5.49524L60.9336 5.17301C61.2991 5.12221 61.6145 4.90304 61.7779 4.58662L62.8177 2.57561C63.2289 1.77948 64.4184 1.77948 64.8303 2.57561L65.8701 4.58662C66.0335 4.90304 66.3496 5.12221 66.7144 5.17301L69.0387 5.49524C69.9591 5.62296 70.3262 6.70286 69.6604 7.32263L67.9784 8.88804C67.7139 9.13407 67.5931 9.48895 67.6554 9.83658L68.0521 12.0471C68.2095 12.9224 67.2473 13.5901 66.4241 13.1764H66.4256Z" fill="currentColor"/>
+                      </svg>
+                    {% endfor %}
+                  </p>
+                </div>
+
+                {% if block.settings.quote != blank %}
+                  <div class="ugc-card__quote-row">
+                    <p class="ugc-card__quote" data-ugc-quote>
+                      {{ block.settings.quote | escape }}
+                    </p>
+                    <button
+                      type="button"
+                      class="ugc-card__more-btn"
+                      aria-expanded="false"
+                      data-ugc-more
+                    >
+                      ...more
+                    </button>
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .ugc-section {
+    background-color: var(--ugc-bg, #fbf8eb);
+    color: var(--ugc-ink, #1a1a1a);
+    padding-block-start: var(--ugc-pad-top, 72px);
+    padding-block-end: var(--ugc-pad-bottom, 72px);
+    width: 100%;
+  }
+
+  .ugc-section__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    width: 100%;
+  }
+
+  .ugc-section__heading {
+    margin: 0 auto;
+    max-width: 340px;
+    text-align: center;
+    font-size: 34px;
+    line-height: 34px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: var(--ugc-ink, #1a1a1a);
+  }
+
+  .ugc-section__heading em {
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  @media (min-width: 1024px) {
+    .ugc-section__heading {
+      max-width: none;
+      font-size: 42px;
+      line-height: 42px;
+    }
+  }
+
+  .ugc-carousel {
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 1552px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+
+  .ugc-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ugc-carousel:focus-visible {
+    outline: 2px solid var(--ugc-ink, #1a1a1a);
+    outline-offset: 2px;
+  }
+
+  .ugc-carousel__track {
+    display: flex;
+    align-items: stretch;
+    justify-content: safe center;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0 20px 1px;
+  }
+
+  @media (min-width: 1024px) {
+    .ugc-carousel__track {
+      gap: 20px;
+    }
+  }
+
+  .ugc-carousel__item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .ugc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9.8px;
+    width: 232px;
+    height: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--ugc-ink, #1a1a1a);
+    background-color: var(--ugc-bg, #fbf8eb);
+    overflow: hidden;
+  }
+
+  .ugc-card__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 230 / 409.2;
+    overflow: hidden;
+    border-radius: 9px;
+    background-color: #1a1a1a;
+    cursor: pointer;
+  }
+
+  .ugc-card__poster,
+  .ugc-card__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ugc-card__video {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .ugc-card.is-playing .ugc-card__video {
+    opacity: 1;
+  }
+
+  .ugc-card__play-btn {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(26, 26, 26, 0.55);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding-left: 2px;
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .ugc-card__media:hover .ugc-card__play-btn {
+    background: rgba(26, 26, 26, 0.78);
+    transform: scale(1.06);
+  }
+
+  .ugc-card.is-playing .ugc-card__play-btn {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ugc-card__body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 6px;
+  }
+
+  .ugc-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .ugc-card__title {
+    margin: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 19.2px;
+    color: var(--ugc-ink, #1a1a1a);
+  }
+
+  .ugc-card__title-btn {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ugc-card__stars {
+    margin: 2px 0 0 auto;
+    display: flex;
+    width: 70px;
+    flex-shrink: 0;
+    gap: 1.8px;
+    color: #ffd703;
+  }
+
+  .ugc-card__quote-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 10px 4px;
+  }
+
+  .ugc-card__quote {
+    margin: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 16.8px;
+    color: var(--ugc-ink, #1a1a1a);
+    height: 18px;
+    overflow: hidden;
+  }
+
+  .ugc-card.is-expanded .ugc-card__quote {
+    height: auto;
+    overflow: visible;
+  }
+
+  .ugc-card__more-btn {
+    margin-top: 3px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    flex-shrink: 0;
+    font-weight: 500;
+    font-size: 10px;
+    line-height: 12px;
+    color: #5d5d5d;
+    cursor: pointer;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+{% endstylesheet %}
+
+<script>
+  (function () {
+    const root = document.getElementById('ugc-{{ section.id }}');
+    if (!root) return;
+
+    const cards = Array.from(root.querySelectorAll('[data-ugc-card]'));
+
+    function pauseAll(exceptCard) {
+      cards.forEach((card) => {
+        if (card === exceptCard) return;
+        const vid = card.querySelector('video');
+        if (vid && !vid.paused) vid.pause();
+        card.classList.remove('is-playing');
+      });
+    }
+
+    cards.forEach((card) => {
+      const media = card.querySelector('[data-ugc-media]');
+      const video = card.querySelector('video');
+      const moreBtn = card.querySelector('[data-ugc-more]');
+      const titleBtn = card.querySelector('[data-ugc-toggle]');
+
+      function togglePlay() {
+        if (!video) return;
+        if (!video.src && video.dataset.src) {
+          video.src = video.dataset.src;
+        }
+        if (video.paused) {
+          pauseAll(card);
+          card.classList.add('is-playing');
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+          card.classList.remove('is-playing');
+        }
+      }
+
+      function toggleExpand(e) {
+        e.stopPropagation();
+        const expanded = card.classList.toggle('is-expanded');
+        if (moreBtn) {
+          moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          moreBtn.textContent = expanded ? 'less' : '...more';
+        }
+        if (titleBtn) {
+          titleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        }
+      }
+
+      if (media) media.addEventListener('click', togglePlay);
+      if (moreBtn) moreBtn.addEventListener('click', toggleExpand);
+      if (titleBtn) titleBtn.addEventListener('click', toggleExpand);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "UGC Video Carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_prefix",
+      "label": "Heading (regular)",
+      "default": "THEY'RE"
+    },
+    {
+      "type": "text",
+      "id": "heading_italic",
+      "label": "Heading (bold italic)",
+      "default": "SPEAKING VOLUMES"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#FBF8EB"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text & border color",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Video Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title & reviewer name",
+          "default": "I love my bouncey waves! - Indira"
+        },
+        {
+          "type": "text",
+          "id": "quote",
+          "label": "Review quote",
+          "default": "Moxie is my go-to wavy hair routine"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Shopify video"
+        },
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "Video URL (fallback)"
+        },
+        {
+          "type": "image_picker",
+          "id": "poster_image",
+          "label": "Poster image"
+        },
+        {
+          "type": "url",
+          "id": "poster_url",
+          "label": "Poster image URL (fallback)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "UGC Video Carousel",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}
