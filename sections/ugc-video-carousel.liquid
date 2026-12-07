@@ -74,6 +74,8 @@
                 {% if video_src != blank %}
                   <video
                     aria-label="Customer review: {{ block.settings.title | escape }}"
+                    autoplay
+                    muted
                     loop
                     playsinline
                     preload="none"
@@ -81,17 +83,6 @@
                     data-src="{{ video_src }}"
                   ></video>
                 {% endif %}
-
-                <button
-                  type="button"
-                  class="ugc-card__play-btn"
-                  aria-label="Play review video: {{ block.settings.title | escape }}"
-                  data-ugc-play
-                >
-                  <svg width="18" height="20" viewBox="0 0 18 20" fill="none" aria-hidden="true">
-                    <path d="M2 1.8L16.2 10L2 18.2V1.8Z" fill="currentColor"/>
-                  </svg>
-                </button>
               </div>
 
               <div class="ugc-card__body">
@@ -160,7 +151,7 @@
   .ugc-section__inner {
     display: flex;
     flex-direction: column;
-    gap: 35px;
+    gap: 36px;
     width: 100%;
   }
 
@@ -168,16 +159,16 @@
     margin: 0 auto;
     max-width: 340px;
     text-align: center;
-    font-size: 34px;
-    line-height: 34px;
+    font-size: 32px;
+    line-height: 1.08;
     font-weight: 400;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.01em;
     color: var(--ugc-ink, #1a1a1a);
   }
 
   .ugc-section__heading em {
-    font-weight: 700;
+    font-weight: 800;
     font-style: italic;
   }
 
@@ -185,7 +176,7 @@
     .ugc-section__heading {
       max-width: none;
       font-size: 42px;
-      line-height: 42px;
+      line-height: 1.05;
     }
   }
 
@@ -195,7 +186,7 @@
     width: 100%;
     max-width: 1552px;
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: visible;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
@@ -214,10 +205,10 @@
     display: flex;
     align-items: stretch;
     justify-content: safe center;
-    gap: 10px;
+    gap: 12px;
     list-style: none;
     margin: 0;
-    padding: 0 20px 1px;
+    padding: 6px 20px 12px;
   }
 
   @media (min-width: 1024px) {
@@ -235,13 +226,26 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 9.8px;
-    width: 232px;
+    width: 224px;
     height: 100%;
-    border-radius: 10px;
+    border-radius: 14px;
     border: 1px solid var(--ugc-ink, #1a1a1a);
-    background-color: var(--ugc-bg, #fbf8eb);
+    background-color: #fffdf5;
     overflow: hidden;
+    box-shadow: 0 2px 0 rgba(26, 26, 26, 0.08);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 1024px) {
+    .ugc-card {
+      width: 244px;
+    }
+  }
+
+  .ugc-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(26, 26, 26, 0.12);
   }
 
   .ugc-card__media {
@@ -249,8 +253,9 @@
     width: 100%;
     aspect-ratio: 230 / 409.2;
     overflow: hidden;
-    border-radius: 9px;
-    background-color: #1a1a1a;
+    border-radius: 13px 13px 0 0;
+    border-bottom: 1px solid rgba(26, 26, 26, 0.12);
+    background-color: #141414;
     cursor: pointer;
   }
 
@@ -266,53 +271,25 @@
 
   .ugc-card__video {
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.25s ease;
   }
 
   .ugc-card.is-playing .ugc-card__video {
     opacity: 1;
   }
 
-  .ugc-card__play-btn {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    background: rgba(26, 26, 26, 0.55);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding-left: 2px;
-    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
-  }
-
-  .ugc-card__media:hover .ugc-card__play-btn {
-    background: rgba(26, 26, 26, 0.78);
-    transform: scale(1.06);
-  }
-
-  .ugc-card.is-playing .ugc-card__play-btn {
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .ugc-card__body {
     display: flex;
     flex-direction: column;
-    padding-bottom: 6px;
+    gap: 6px;
+    padding: 12px 12px 13px;
   }
 
   .ugc-card__header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 6px;
-    padding: 0 10px;
+    gap: 8px;
   }
 
   .ugc-card__title {
@@ -320,8 +297,9 @@
     flex: 1 1 0%;
     min-width: 0;
     font-weight: 800;
-    font-size: 16px;
-    line-height: 19.2px;
+    font-size: 15px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     color: var(--ugc-ink, #1a1a1a);
   }
 
@@ -344,28 +322,27 @@
   .ugc-card__stars {
     margin: 2px 0 0 auto;
     display: flex;
-    width: 70px;
+    align-items: center;
     flex-shrink: 0;
-    gap: 1.8px;
-    color: #ffd703;
+    gap: 2px;
+    color: #f5b900;
   }
 
   .ugc-card__quote-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
-    padding: 4px 10px 4px;
+    gap: 8px;
   }
 
   .ugc-card__quote {
     margin: 0;
     flex: 1 1 0%;
     min-width: 0;
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 16.8px;
-    color: var(--ugc-ink, #1a1a1a);
+    font-weight: 450;
+    font-size: 13px;
+    line-height: 1.35;
+    color: #4a4a4a;
     height: 18px;
     overflow: hidden;
   }
@@ -376,16 +353,32 @@
   }
 
   .ugc-card__more-btn {
-    margin-top: 3px;
+    margin-top: 2px;
     padding: 0;
     border: 0;
     background: transparent;
     flex-shrink: 0;
-    font-weight: 500;
-    font-size: 10px;
-    line-height: 12px;
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 14px;
     color: #5d5d5d;
     cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ugc-card__more-btn:hover {
+    color: var(--ugc-ink, #1a1a1a);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ugc-card,
+    .ugc-card__video {
+      transition: none;
+    }
+    .ugc-card:hover {
+      transform: none;
+    }
   }
 
   .sr-only {
@@ -406,15 +399,42 @@
     const root = document.getElementById('ugc-{{ section.id }}');
     if (!root) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cards = Array.from(root.querySelectorAll('[data-ugc-card]'));
 
-    function pauseAll(exceptCard) {
-      cards.forEach((card) => {
-        if (card === exceptCard) return;
-        const vid = card.querySelector('video');
-        if (vid && !vid.paused) vid.pause();
-        card.classList.remove('is-playing');
-      });
+    function startVideo(card) {
+      const video = card.querySelector('video');
+      if (!video) return;
+      if (!video.src && video.dataset.src) {
+        video.src = video.dataset.src;
+      }
+      video.muted = true;
+      video.play()
+        .then(() => card.classList.add('is-playing'))
+        .catch(() => {});
+    }
+
+    function pauseVideo(card) {
+      const video = card.querySelector('video');
+      if (video && !video.paused) video.pause();
+    }
+
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              cards.forEach(startVideo);
+            } else {
+              cards.forEach(pauseVideo);
+            }
+          });
+        },
+        { rootMargin: '250px 0px' }
+      );
+      observer.observe(root);
+    } else if (!prefersReducedMotion) {
+      cards.forEach(startVideo);
     }
 
     cards.forEach((card) => {
@@ -423,18 +443,15 @@
       const moreBtn = card.querySelector('[data-ugc-more]');
       const titleBtn = card.querySelector('[data-ugc-toggle]');
 
-      function togglePlay() {
+      function toggleMute() {
         if (!video) return;
         if (!video.src && video.dataset.src) {
           video.src = video.dataset.src;
         }
         if (video.paused) {
-          pauseAll(card);
-          card.classList.add('is-playing');
-          video.play().catch(() => {});
+          video.play().then(() => card.classList.add('is-playing')).catch(() => {});
         } else {
-          video.pause();
-          card.classList.remove('is-playing');
+          video.muted = !video.muted;
         }
       }
 
@@ -450,7 +467,7 @@
         }
       }
 
-      if (media) media.addEventListener('click', togglePlay);
+      if (media) media.addEventListener('click', toggleMute);
       if (moreBtn) moreBtn.addEventListener('click', toggleExpand);
       if (titleBtn) titleBtn.addEventListener('click', toggleExpand);
     });
