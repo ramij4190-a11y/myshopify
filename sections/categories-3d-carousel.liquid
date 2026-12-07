@@ -12,6 +12,17 @@
   <div class="cc__sticky">
     <div class="cc__backgrounds">
       {% for block in section.blocks %}
+        {% liquid
+          assign default_bg_url = ''
+          case forloop.index
+            when 1
+              assign default_bg_url = 'https://cdn.shopify.com/s/files/1/0804/0818/3009/files/Mood_Shot_1_-_Desktop_2800x2075_logo-safe.jpg?v=1796630186'
+            when 2
+              assign default_bg_url = 'https://cdn.shopify.com/s/files/1/0804/0818/3009/files/desktop_moodshot_BODY.jpg?v=1796630181'
+            when 3
+              assign default_bg_url = 'https://cdn.shopify.com/s/files/1/0804/0818/3009/files/Mood_Shot_3_-_Desktop_2800x2075_logo-safe.jpg?v=1796630172'
+          endcase
+        %}
         <div
           class="cc__bg {% if forloop.first %}is-active{% endif %}"
           data-cc-bg="{{ forloop.index0 }}"
@@ -23,6 +34,15 @@
               | image_url: width: 2400
               | image_tag: class: 'cc__bg-img', loading: 'eager'
             }}
+          {% elsif default_bg_url != blank %}
+            <img
+              src="{{ default_bg_url }}"
+              alt=""
+              width="2800"
+              height="2075"
+              class="cc__bg-img"
+              loading="eager"
+            >
           {% elsif block.settings.collection.image != blank %}
             {{
               block.settings.collection.image
