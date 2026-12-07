@@ -281,10 +281,47 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "categories_3d_carousel_1": {
+      "type": "categories-3d-carousel",
+      "blocks": {
+        "category_1": {
+          "type": "category",
+          "settings": {
+            "title": "NATURE & LANDSCAPES",
+            "collection": "all"
+          }
+        },
+        "category_2": {
+          "type": "category",
+          "settings": {
+            "title": "CATEGORY 2",
+            "collection": "all"
+          }
+        },
+        "category_3": {
+          "type": "category",
+          "settings": {
+            "title": "CATEGORY 3",
+            "collection": "all"
+          }
+        }
+      },
+      "block_order": [
+        "category_1",
+        "category_2",
+        "category_3"
+      ],
+      "settings": {
+        "heading": "THE CATEGORIES",
+        "products_limit": 3,
+        "button_label": "BUY NOW"
+      }
     }
   },
   "order": [
     "hero_jVaWmY",
+    "categories_3d_carousel_1",
     "product_list_fa6P9H"
   ]
 }

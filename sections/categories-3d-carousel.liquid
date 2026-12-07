@@ -1,0 +1,729 @@
+{% comment %}
+  Section: 3D Categories Sticky Scroll Carousel
+  File: sections/categories-3d-carousel.liquid
+{% endcomment %}
+
+<section
+  id="cc-{{ section.id }}"
+  class="cc"
+  data-cc-section
+  aria-label="{{ section.settings.heading | escape }}"
+>
+  <div class="cc__sticky">
+    <div class="cc__backgrounds">
+      {% for block in section.blocks %}
+        <div
+          class="cc__bg {% if forloop.first %}is-active{% endif %}"
+          data-cc-bg="{{ forloop.index0 }}"
+          aria-hidden="true"
+        >
+          {% if block.settings.bg_image != blank %}
+            {{
+              block.settings.bg_image
+              | image_url: width: 2400
+              | image_tag: class: 'cc__bg-img', loading: 'eager'
+            }}
+          {% elsif block.settings.collection.image != blank %}
+            {{
+              block.settings.collection.image
+              | image_url: width: 2400
+              | image_tag: class: 'cc__bg-img', loading: 'eager'
+            }}
+          {% endif %}
+        </div>
+      {% endfor %}
+      <div class="cc__overlay"></div>
+    </div>
+
+    <div class="cc__content">
+      {% if section.settings.heading != blank %}
+        <h2 class="cc__heading">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+
+      <div class="cc__tabs" role="tablist" aria-label="{{ section.settings.heading | escape }}">
+        {% for block in section.blocks %}
+          {% assign col = block.settings.collection %}
+          {% assign prod_count = col.products_count | default: 0 %}
+          {% if prod_count > section.settings.products_limit %}
+            {% assign prod_count = section.settings.products_limit %}
+          {% endif %}
+          <button
+            type="button"
+            role="tab"
+            class="cc__tab {% if forloop.first %}is-active{% endif %}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            data-cc-tab="{{ forloop.index0 }}"
+            {{ block.shopify_attributes }}
+          >
+            <span class="cc__tab-title">
+              {{ block.settings.title | default: col.title | default: 'CATEGORY' | escape }}
+            </span>
+            <span class="cc__tab-count">({{ prod_count }})</span>
+          </button>
+        {% endfor %}
+      </div>
+
+      <div class="cc__stage" tabindex="0" data-cc-stage>
+        {% for block in section.blocks %}
+          {% assign col = block.settings.collection %}
+          <div
+            class="cc__panel {% if forloop.first %}is-active{% endif %}"
+            role="tabpanel"
+            data-cc-panel="{{ forloop.index0 }}"
+            {% unless forloop.first %}hidden{% endunless %}
+          >
+            <ul class="cc__track" role="list">
+              {% for product in col.products limit: section.settings.products_limit %}
+                {% assign state = 'after' %}
+                {% if forloop.index0 == 0 %}
+                  {% assign state = 'current' %}
+                {% elsif forloop.index0 == 1 %}
+                  {% assign state = 'next' %}
+                {% endif %}
+                <li
+                  class="cc__slide"
+                  data-cc-slide="{{ forloop.index0 }}"
+                  data-state="{{ state }}"
+                >
+                  <div class="cc-product-card" data-cc-card>
+                    <div class="cc-product-card__rating">
+                      <span aria-hidden="true">★★★★★</span>
+                      <span class="cc-review-avg">4.8</span>
+                      <span class="cc-review-count">(64)</span>
+                    </div>
+
+                    <a href="{{ product.url }}" class="cc-product-card__figure">
+                      {% if product.featured_image != blank %}
+                        {{
+                          product.featured_image
+                          | image_url: width: 800
+                          | image_tag: alt: product.title, loading: 'lazy'
+                        }}
+                      {% endif %}
+                    </a>
+
+                    <div class="cc-product-card__info">
+                      <div class="cc-product-card__row">
+                        <a href="{{ product.url }}" class="cc-product-card__title">
+                          {{ product.title | escape }}
+                        </a>
+                        <span class="cc-product-card__price">
+                          {{ product.price | money }}
+                        </span>
+                      </div>
+
+                      <a href="{{ product.url }}" class="cc-product-card__btn">
+                        {{ section.settings.button_label | escape }}
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+
+        <div class="cc__arrows">
+          <button type="button" class="cc__arrow cc__arrow--prev" aria-label="Previous product" data-cc-prev>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="cc__arrow cc__arrow--next" aria-label="Next product" data-cc-next>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="cc__dots" role="tablist" aria-label="Slide pagination" data-cc-dots></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #cc-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: calc(var(--cc-steps, 9) * 55vh + 100vh);
+    overflow: clip;
+    color: #ffffff;
+  }
+
+  #cc-{{ section.id }} .cc__sticky {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    min-height: 680px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 1.5rem 3rem;
+  }
+
+  #cc-{{ section.id }} .cc__backgrounds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  #cc-{{ section.id }} .cc__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  #cc-{{ section.id }} .cc__bg.is-active {
+    opacity: 1;
+  }
+
+  #cc-{{ section.id }} .cc__bg-img {
+    width: 100%;
+    height: 100% !important;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0 !important;
+    filter: saturate(0.92) contrast(1.06);
+  }
+
+  #cc-{{ section.id }} .cc__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.32) 0%,
+      rgba(0, 0, 0, 0.16) 50%,
+      rgba(0, 0, 0, 0.48) 100%
+    );
+  }
+
+  #cc-{{ section.id }} .cc__content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #cc-{{ section.id }} .cc__heading {
+    font-family: inherit;
+    font-size: clamp(2.6rem, 5.2vw, 4.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin: 0 0 1.25rem;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  #cc-{{ section.id }} .cc__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.75rem;
+    margin-bottom: 2.75rem;
+  }
+
+  #cc-{{ section.id }} .cc__tab {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    transition: color 0.3s ease;
+  }
+
+  #cc-{{ section.id }} .cc__tab:hover,
+  #cc-{{ section.id }} .cc__tab.is-active {
+    color: #ffffff;
+  }
+
+  #cc-{{ section.id }} .cc__tab.is-active::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #ffffff;
+    border-radius: 1px;
+  }
+
+  #cc-{{ section.id }} .cc__stage {
+    position: relative;
+    width: 100%;
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+  }
+
+  #cc-{{ section.id }} .cc__panel {
+    width: 100%;
+  }
+
+  #cc-{{ section.id }} .cc__track {
+    position: relative;
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    width: min(370px, 86vw);
+    height: 450px;
+    perspective: 1200px;
+  }
+
+  #cc-{{ section.id }} .cc__slide {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.55s ease;
+    cursor: pointer;
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='current'] {
+    z-index: 4;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    filter: none;
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='next'] {
+    z-index: 3;
+    opacity: 0.78;
+    transform: translate3d(42%, 0, -90px) rotateY(-14deg) scale(0.86);
+    filter: brightness(0.92);
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='prev'] {
+    z-index: 3;
+    opacity: 0.78;
+    transform: translate3d(-42%, 0, -90px) rotateY(14deg) scale(0.86);
+    filter: brightness(0.92);
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='after'] {
+    z-index: 1;
+    opacity: 0;
+    transform: translate3d(72%, 0, -160px) rotateY(-22deg) scale(0.74);
+    pointer-events: none;
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='before'] {
+    z-index: 1;
+    opacity: 0;
+    transform: translate3d(-72%, 0, -160px) rotateY(22deg) scale(0.74);
+    pointer-events: none;
+  }
+
+  #cc-{{ section.id }} .cc-product-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    padding: 1rem 1.1rem 1.1rem;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+    text-align: left;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='current']:hover .cc-product-card {
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 36px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  #cc-{{ section.id }} .cc-product-card__rating {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    color: #ffffff;
+  }
+
+  #cc-{{ section.id }} .cc-review-avg { font-weight: 700; }
+  #cc-{{ section.id }} .cc-review-count { opacity: 0.75; }
+
+  #cc-{{ section.id }} .cc-product-card__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 0.75rem 0;
+    overflow: hidden;
+  }
+
+  #cc-{{ section.id }} .cc-product-card__figure img {
+    max-height: 245px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #cc-{{ section.id }} .cc__slide[data-state='current']:hover .cc-product-card__figure img {
+    transform: scale(1.05);
+  }
+
+  #cc-{{ section.id }} .cc-product-card__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  #cc-{{ section.id }} .cc-product-card__title {
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #cc-{{ section.id }} .cc-product-card__price {
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  #cc-{{ section.id }} .cc-product-card__btn {
+    display: block;
+    width: 100%;
+    padding: 0.78rem 1rem;
+    background: #201f24;
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  #cc-{{ section.id }} .cc-product-card__btn:hover {
+    background: #09090b;
+  }
+
+  #cc-{{ section.id }} .cc__arrows {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 0.5rem;
+    z-index: 6;
+  }
+
+  #cc-{{ section.id }} .cc__arrow {
+    pointer-events: auto;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  #cc-{{ section.id }} .cc__arrow:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  #cc-{{ section.id }} .cc__dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  #cc-{{ section.id }} .cc__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    padding: 0;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  }
+
+  #cc-{{ section.id }} .cc__dot.is-active {
+    width: 24px;
+    background: #ffffff;
+  }
+</style>
+
+<script>
+  (function () {
+    const section = document.getElementById('cc-{{ section.id }}');
+    if (!section) return;
+
+    const tabs = Array.from(section.querySelectorAll('[data-cc-tab]'));
+    const panels = Array.from(section.querySelectorAll('[data-cc-panel]'));
+    const bgs = Array.from(section.querySelectorAll('[data-cc-bg]'));
+    const stage = section.querySelector('[data-cc-stage]');
+    const prevBtn = section.querySelector('[data-cc-prev]');
+    const nextBtn = section.querySelector('[data-cc-next]');
+    const dotsWrap = section.querySelector('[data-cc-dots]');
+
+    // Build flat steps across all tabs & slides for sticky scroll
+    const flatSteps = [];
+    panels.forEach((panel, tabIdx) => {
+      const slides = panel.querySelectorAll('[data-cc-slide]');
+      slides.forEach((_, slideIdx) => flatSteps.push({ tabIdx, slideIdx }));
+    });
+
+    const totalSteps = flatSteps.length || 1;
+    section.style.setProperty('--cc-steps', totalSteps);
+
+    let activeTab = 0;
+    let activeSlide = 0;
+    let touchStartX = null;
+
+    function renderDots(slideCount) {
+      if (!dotsWrap) return;
+      dotsWrap.innerHTML = '';
+      for (let i = 0; i < slideCount; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cc__dot' + (i === activeSlide ? ' is-active' : '');
+        btn.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        btn.addEventListener('click', () => scrollToStep(activeTab, i));
+        dotsWrap.appendChild(btn);
+      }
+    }
+
+    function updateUI(newTab, newSlide) {
+      activeTab = newTab;
+      activeSlide = newSlide;
+
+      tabs.forEach((tab, i) => {
+        const isActive = i === activeTab;
+        tab.classList.toggle('is-active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      bgs.forEach((bg, i) => {
+        bg.classList.toggle('is-active', i === activeTab);
+      });
+
+      panels.forEach((panel, i) => {
+        const isActive = i === activeTab;
+        panel.classList.toggle('is-active', isActive);
+        panel.hidden = !isActive;
+
+        if (isActive) {
+          const slides = Array.from(panel.querySelectorAll('[data-cc-slide]'));
+          slides.forEach((slide, sIdx) => {
+            let state = 'after';
+            if (sIdx === activeSlide) state = 'current';
+            else if (sIdx === activeSlide + 1) state = 'next';
+            else if (sIdx === activeSlide - 1) state = 'prev';
+            else if (sIdx < activeSlide) state = 'before';
+            slide.setAttribute('data-state', state);
+
+            const card = slide.querySelector('[data-cc-card]');
+            if (card && sIdx !== activeSlide) card.style.transform = '';
+          });
+          renderDots(slides.length);
+        }
+      });
+    }
+
+    function scrollToStep(targetTab, targetSlide) {
+      const stepIdx = flatSteps.findIndex(
+        (s) => s.tabIdx === targetTab && s.slideIdx === targetSlide
+      );
+      const scrollable = section.offsetHeight - window.innerHeight;
+      if (stepIdx !== -1 && scrollable > 0) {
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+        const targetY = sectionTop + ((stepIdx + 0.5) / totalSteps) * scrollable;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      } else {
+        updateUI(targetTab, targetSlide);
+      }
+    }
+
+    function handleScroll() {
+      const rect = section.getBoundingClientRect();
+      const scrollable = section.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      const scrolled = Math.min(scrollable, Math.max(0, -rect.top));
+      const progress = scrolled / scrollable;
+      const stepIdx = Math.min(totalSteps - 1, Math.max(0, Math.floor(progress * totalSteps)));
+      const step = flatSteps[stepIdx];
+      if (step && (step.tabIdx !== activeTab || step.slideIdx !== activeSlide)) {
+        updateUI(step.tabIdx, step.slideIdx);
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => scrollToStep(idx, 0));
+    });
+
+    panels.forEach((panel, tIdx) => {
+      panel.querySelectorAll('[data-cc-slide]').forEach((slide, sIdx) => {
+        slide.addEventListener('click', (e) => {
+          if (sIdx !== activeSlide) {
+            e.preventDefault();
+            scrollToStep(tIdx, sIdx);
+          }
+        });
+
+        const card = slide.querySelector('[data-cc-card]');
+        if (card) {
+          slide.addEventListener('mousemove', (e) => {
+            if (sIdx !== activeSlide) return;
+            const r = card.getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+            const y = -((e.clientY - r.top) / r.height - 0.5) * 10;
+            card.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`;
+          });
+          slide.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+          });
+        }
+      });
+    });
+
+    function goPrev() {
+      if (activeSlide > 0) scrollToStep(activeTab, activeSlide - 1);
+      else if (activeTab > 0) {
+        const prevSlides = panels[activeTab - 1].querySelectorAll('[data-cc-slide]').length;
+        scrollToStep(activeTab - 1, Math.max(0, prevSlides - 1));
+      }
+    }
+
+    function goNext() {
+      const currSlides = panels[activeTab].querySelectorAll('[data-cc-slide]').length;
+      if (activeSlide < currSlides - 1) scrollToStep(activeTab, activeSlide + 1);
+      else if (activeTab < panels.length - 1) scrollToStep(activeTab + 1, 0);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', goPrev);
+    if (nextBtn) nextBtn.addEventListener('click', goNext);
+
+    if (stage) {
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') goPrev();
+        if (e.key === 'ArrowRight') goNext();
+      });
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 40) diff > 0 ? goNext() : goPrev();
+        touchStartX = null;
+      });
+    }
+
+    updateUI(0, 0);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "3D Categories Carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "THE CATEGORIES"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Products per category",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Card button label",
+      "default": "BUY NOW"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tab title",
+          "default": "NATURE & LANDSCAPES"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "bg_image",
+          "label": "Background mood image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "3D Categories Carousel",
+      "blocks": [
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" }
+      ]
+    }
+  ]
+}
+{% endschema %}
